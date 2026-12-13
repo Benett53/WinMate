@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/). The current version 
 
 ## [Unreleased]
 
+### Changed
+- Windsurf is listed as **Devin Desktop** after the vendor renamed it. winget installs
+  `CognitionAI.DevinDesktop`; links and profiles keep working.
+- Perplexity installs from the Microsoft Store (`9P9XG917PWCJ`); the winget package was withdrawn.
+- RealVNC Viewer on Scoop uses `extras/realvnc-connect-viewer`, the successor of `extras/vncviewer`.
+
+### Removed
+- Scoop package for Devin Desktop: `extras/windsurf` is no longer updated and its download no longer exists.
+
 ## [2.3.0] - 2026-09-20
 
 ### Added
