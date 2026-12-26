@@ -22,6 +22,7 @@ import re
 import sqlite3
 import sys
 import time
+import os
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -40,7 +41,11 @@ def fetch(url, cache_name=None, max_age=86400, timeout=120):
         p = CACHE / cache_name
         if p.exists() and time.time() - p.stat().st_mtime < max_age:
             return p.read_bytes()
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+    headers = dict(UA)
+    # Shared CI runners exhaust the anonymous GitHub API limit.
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as r:
         data = r.read()
     if cache_name:
         CACHE.mkdir(exist_ok=True)
