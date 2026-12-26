@@ -25,6 +25,8 @@ jobs:
           python-version: "3.11"
       - name: Validate packages
         id: validate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
           python tools/validate_packages.py --elevation --write-versions --report report.md
