@@ -25,6 +25,8 @@ jobs:
           python-version: "3.11"
       - name: Validate packages
         id: validate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
           python tools/validate_packages.py --elevation --write-versions --report report.md
@@ -44,11 +46,17 @@ jobs:
           branch="bot/verified-versions"
           git config user.name "github-actions[bot]"
           git config user.email "41898131+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
           git add data/versions.json
-          git commit -m "Update verified package versions ($(date -u +%F))"
-          git push --force origin "$branch"
-          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --head "$branch" --title "Update verified package versions" \
+          # The repository rules forbid force pushes: put the new tree on top
+          # of the previous bot branch instead of replacing it.
+          parents="-p $(git rev-parse HEAD)"
+          if git fetch --depth=1 origin "$branch" 2>/dev/null; then
+            parents="-p $(git rev-parse FETCH_HEAD) $parents"
+          fi
+          commit=$(git commit-tree "$(git write-tree)" $parents -m "Update verified package versions ($(date -u +%F))")
+          git push origin "$commit:refs/heads/$branch"
+          # A merged or closed pull request must not stop the next one.
+          [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')" ] || gh pr create --head "$branch" --title "Update verified package versions" \
             --body "Automated weekly catalog check. Merging updates the versions shown on app pages and used for pinned installs." \
             || echo "Could not open a pull request (check the repository setting). The branch $branch was pushed."
       - name: Open or update issue
